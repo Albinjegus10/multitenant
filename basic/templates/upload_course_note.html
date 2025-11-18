@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload Course Note - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Upload Course Note</h4>
+                    <p class="mb-0 text-muted">Course: {{ course.title }}</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_title" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="id_title" name="title" required>
+                            <small class="text-muted">Enter a descriptive title for this note</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_description" class="form-label">Description</label>
+                            <textarea class="form-control" id="id_description" name="description" rows="3" 
+                                      placeholder="Optional description of the note content"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_file" class="form-label">File <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="id_file" name="file" required 
+                                   accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif">
+                            <small class="text-muted">
+                                Supported formats: PDF, DOC, DOCX, TXT, JPG, PNG, GIF (Max size: 10MB)
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_order" class="form-label">Order</label>
+                            <input type="number" class="form-control" id="id_order" name="order" value="0" min="0">
+                            <small class="text-muted">Display order (0 = first, higher numbers appear later)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="id_is_active" name="is_active" checked>
+                                <label class="form-check-label" for="id_is_active">
+                                    Active (visible to students)
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="id_is_restricted" name="is_restricted">
+                                <label class="form-check-label" for="id_is_restricted">
+                                    Restricted Access (only selected students can view)
+                                </label>
+                            </div>
+                            <small class="text-muted">
+                                If checked, you can select specific students who can access this note
+                            </small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'course_notes' course.slug %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Notes
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload Note
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Upload Guidelines -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Upload Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Use clear, descriptive titles for your notes</li>
+                        <li>Organize notes by topic or lesson sequence using the order field</li>
+                        <li>PDF files are recommended for text documents</li>
+                        <li>Images should be clear and readable</li>
+                        <li>Keep file sizes reasonable (under 10MB)</li>
+                        <li>Use restricted access for sensitive or advanced materials</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// File size validation
+document.getElementById('id_file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+        if (file.size > maxSize) {
+            alert('File size must be less than 10MB. Please choose a smaller file.');
+            e.target.value = '';
+        }
+    }
+});
+
+// Auto-generate title from filename
+document.getElementById('id_file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const titleField = document.getElementById('id_title');
+    
+    if (file && !titleField.value) {
+        // Remove file extension and clean up filename
+        let filename = file.name.replace(/\.[^/.]+$/, "");
+        filename = filename.replace(/[_-]/g, ' ');
+        filename = filename.replace(/\b\w/g, l => l.toUpperCase());
+        titleField.value = filename;
+    }
+});
+</script>
+{% endblock %}

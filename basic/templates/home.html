@@ -1,0 +1,953 @@
+<!-- templates/mentor/index.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - EduFlow Educational Platform{% endblock %}
+{% block body_class %}index-page{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Enhanced Trainer Cards Styling */
+    .trainers-index {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .trainers-index::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%236c63ff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+        pointer-events: none;
+    }
+
+    /* Section Title Styling */
+    .trainers-section-title {
+        text-align: center;
+        margin-bottom: 4rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .trainers-section-title h2 {
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(135deg,rgb(221, 139, 46),rgb(237, 144, 38));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .trainers-section-title p {
+        font-size: 1.2rem;
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+    }
+
+    .title-divider {
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg,rgb(231, 142, 48),rgb(231, 152, 25));
+        border-radius: 2px;
+        margin: 0 auto;
+    }
+
+    /* Trainer Card Styling */
+    .trainer-card {
+        background: white;
+        border-radius: 20px;
+        padding: 0;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(108, 99, 255, 0.1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .trainer-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 60px rgba(108, 99, 255, 0.15);
+    }
+
+    /* Card Header Gradient */
+    .card-header-gradient {
+        height: 6px;
+        background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #6c63ff);
+        background-size: 300% 100%;
+        animation: gradientShift 8s ease infinite;
+    }
+
+    @keyframes gradientShift {
+        0%, 100% { 
+            background-position: 0% 50%; 
+        }
+        50% { 
+            background-position: 100% 50%; 
+        }
+    }
+
+    /* Trainer Image Container */
+    .trainer-image-container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem 2rem 1rem;
+    }
+
+    .trainer-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 2;
+    }
+
+    .trainer-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        border: 4px solid white;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(79, 70, 229, 0.2));
+        z-index: 1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .trainer-card:hover .image-overlay {
+        opacity: 1;
+    }
+
+    /* Card Content */
+    .card-content {
+        padding: 0 2rem 2rem;
+        text-align: center;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .trainer-info {
+        margin-bottom: 1.5rem;
+    }
+
+    .trainer-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+
+    .trainer-expertise {
+        display: inline-block;
+        background: linear-gradient(135deg,rgb(220, 151, 39),rgb(218, 144, 48));
+        color: white;
+        padding: 0.4rem 1rem;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+
+    /* Rating Stars */
+    .trainer-rating {
+        margin-top: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+    }
+
+    .trainer-rating i {
+        color: #fbbf24;
+        font-size: 0.9rem;
+    }
+
+    .rating-text {
+        color: #6b7280;
+        font-size: 0.85rem;
+        margin-left: 0.5rem;
+        font-weight: 500;
+    }
+
+    /* Trainer Bio */
+    .trainer-bio {
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+    }
+
+    .trainer-bio p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Social Links */
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .social-link {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .social-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
+        transform: scale(0);
+        transition: transform 0.3s ease;
+    }
+
+    .social-link:hover::before {
+        transform: scale(1);
+    }
+
+    .social-link i {
+        position: relative;
+        z-index: 2;
+        transition: color 0.3s ease;
+    }
+
+    /* Individual Social Link Colors */
+    .social-link.twitter {
+        background: rgba(29, 161, 242, 0.1);
+        color:rgb(227, 158, 29);
+    }
+    
+    .social-link.twitter::before { 
+        background:rgb(230, 144, 23); 
+    }
+    
+    .social-link.twitter:hover i { 
+        color: white; 
+    }
+
+    .social-link.facebook {
+        background: rgba(66, 103, 178, 0.1);
+        color:rgb(222, 125, 39);
+    }
+    
+    .social-link.facebook::before { 
+        background:rgb(225, 123, 15); 
+    }
+    
+    .social-link.facebook:hover i { 
+        color: white; 
+    }
+
+    .social-link.instagram {
+        background: rgba(225, 48, 108, 0.1);
+        color: #e1306c;
+    }
+    
+    .social-link.instagram::before { 
+        background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); 
+    }
+    
+    .social-link.instagram:hover i { 
+        color: white; 
+    }
+
+    .social-link.linkedin {
+        background: rgba(0, 119, 181, 0.1);
+        color:rgb(235, 163, 30);
+    }
+    
+    .social-link.linkedin::before { 
+        background:rgb(223, 131, 32); 
+    }
+    
+    .social-link.linkedin:hover i { 
+        color: white; 
+    }
+
+    /* Action Button */
+    .trainer-actions {
+        text-align: center;
+        margin-top: auto;
+    }
+
+    .btn-view-profile {
+        background: linear-gradient(135deg,rgb(203, 130, 36),rgb(216, 138, 42));
+        border: none;
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .btn-view-profile::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-view-profile:hover::before {
+        left: 100%;
+    }
+
+    .btn-view-profile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
+        background: linear-gradient(135deg,rgb(219, 141, 40),rgb(218, 144, 16));
+        color: white;
+    }
+
+    .btn-view-profile i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-view-profile:hover i {
+        transform: translateX(3px);
+    }
+
+    /* No Trainers Card */
+    .no-trainers-card {
+        background: white;
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        border: 2px dashed rgba(108, 99, 255, 0.2);
+        text-align: center;
+    }
+
+    .no-content-icon {
+        font-size: 4rem;
+        color:rgb(209, 114, 13);
+        margin-bottom: 1.5rem;
+    }
+
+    .no-trainers-card h4 {
+        color: #2d3748;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .no-trainers-card p {
+        color: #6b7280;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .trainers-section-title h2 {
+            font-size: 2.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .trainers-index {
+            padding: 60px 0;
+        }
+        
+        .trainers-section-title h2 {
+            font-size: 2rem;
+        }
+        
+        .trainers-section-title p {
+            font-size: 1rem;
+        }
+        
+        .trainer-image,
+        .trainer-placeholder {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .image-overlay {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .card-content {
+            padding: 0 1.5rem 1.5rem;
+        }
+        
+        .trainer-name {
+            font-size: 1.2rem;
+        }
+        
+        .social-links {
+            gap: 0.5rem;
+        }
+        
+        .social-link {
+            width: 35px;
+            height: 35px;
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .trainers-section-title {
+            margin-bottom: 2rem;
+        }
+        
+        .trainers-section-title h2 {
+            font-size: 1.8rem;
+        }
+        
+        .trainer-card {
+            margin-bottom: 1rem;
+        }
+        
+        .trainer-image,
+        .trainer-placeholder {
+            width: 90px;
+            height: 90px;
+        }
+        
+        .trainer-name {
+            font-size: 1.1rem;
+        }
+        
+        .btn-view-profile {
+            padding: 0.7rem 1.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .no-trainers-card {
+            padding: 3rem 1.5rem;
+        }
+        
+        .no-content-icon {
+            font-size: 3rem;
+        }
+    }
+
+    /* WhatsApp Chat Button Styles */
+    .whatsapp-chat-btn {
+        position: fixed;
+        bottom: 80px;
+        left: 20px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite;
+        text-decoration: none;
+    }
+
+    .whatsapp-chat-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .whatsapp-chat-btn img {
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+        transition: all 0.3s ease;
+        display: block;
+    }
+
+    .whatsapp-fallback {
+        width: 60px;
+        height: 60px;
+        background: #25D366;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        color: white;
+        box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .whatsapp-chat-btn {
+            bottom: 70px;
+            left: 15px;
+        }
+        
+        .whatsapp-chat-btn img {
+            width: 50px !important;
+        }
+        
+        .whatsapp-fallback {
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- WhatsApp Chat Button -->
+    {% if org_content.whatsapp_number %}
+    <a href="https://wa.me/{{ org_content.whatsapp_number }}?text={{ org_content.whatsapp_message|urlencode }}" 
+       target="_blank" 
+       class="whatsapp-chat-btn"
+       title="Chat on WhatsApp">
+        <img src="{% static 'img/tabs/whatapp.jpeg' %}" alt="Chat on WhatsApp" width="60" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="whatsapp-fallback" style="display:none;">💬</div>
+    </a>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+        <img src="{% static 'img/hero-bg.jpg' %}" alt="" data-aos="fade-in">
+
+        <div class="container">
+            <h2 data-aos="fade-up" data-aos-delay="100">{{ org_content.hero_title }}</h2>
+            <p data-aos="fade-up" data-aos-delay="200">{{ org_content.hero_subtitle }}</p>
+            <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
+                <a href="{% url 'courses' %}" class="btn-get-started">Get Started</a>
+            </div>
+        </div>
+    </section><!-- /Hero Section -->
+
+    <!-- About Section -->
+    <section id="about" class="about section">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
+                    <img src="{% static 'img/about.jpg' %}" class="img-fluid" alt="About Mentor Platform">
+                </div>
+
+                <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
+                    <h3>{{ org_content.about_title }}</h3>
+                    <p class="fst-italic">
+                        {{ org_content.about_description }}
+                    </p>
+                    <ul>
+                        <li><i class="bi bi-check-circle"></i> <span>Practical, hands-on projects for real-world skills.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Expert trainers guiding you step by step.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Flexible learning tailored to your needs and career goals.</span></li>
+                    </ul>
+                    <a href="{% url 'courses' %}" class="read-more"><span>View Courses</span><i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section><!-- /About Section -->
+
+    <!-- Counts Section -->
+    <section id="counts" class="section counts light-background">
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+            <div class="row gy-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-item text-center w-100 h-100">
+                        <span data-purecounter-start="0" data-purecounter-end="{{ stats.students }}" data-purecounter-duration="1" class="purecounter"></span>
+                        <p>Students</p>
+                    </div>
+                </div><!-- End Stats Item -->
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-item text-center w-100 h-100">
+                        <span data-purecounter-start="0" data-purecounter-end="{{ stats.courses }}" data-purecounter-duration="1" class="purecounter"></span>
+                        <p>Courses</p>
+                    </div>
+                </div><!-- End Stats Item -->
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-item text-center w-100 h-100">
+                        <span data-purecounter-start="0" data-purecounter-end="{{ stats.events }}" data-purecounter-duration="1" class="purecounter"></span>
+                        <p>Events</p>
+                    </div>
+                </div><!-- End Stats Item -->
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-item text-center w-100 h-100">
+                        <span data-purecounter-start="0" data-purecounter-end="{{ stats.trainers }}" data-purecounter-duration="1" class="purecounter"></span>
+                        <p>Trainers</p>
+                    </div>
+                </div><!-- End Stats Item -->
+            </div>
+        </div>
+    </section><!-- /Counts Section -->
+
+    <!-- Why Us Section -->
+    <section id="why-us" class="section why-us">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="why-box">
+                        <h3>Why Choose Our Platform?</h3>
+                        <p>
+                            Our platform is built to make learning simple, flexible, and effective.  
+                            With expert instructors, structured courses, and project-based teaching,  
+                            we help learners gain practical skills and achieve their goals.
+                        </p>
+                        <div class="text-center">
+                            <a href="{% url 'courses' %}" class="more-btn"><span>View Courses</span> <i class="bi bi-chevron-right"></i></a>
+                        </div>
+                    </div>
+                </div><!-- End Why Box -->
+
+                <div class="col-lg-8 d-flex align-items-stretch">
+                    <div class="row gy-4" data-aos="fade-up" data-aos-delay="200">
+                        <div class="col-xl-4">
+                            <div class="icon-box d-flex flex-column justify-content-center align-items-center">
+                                <i class="bi bi-clipboard-data"></i>
+                                <h4>Expert Instructors</h4>
+                                <p>Learn from professionals with years of real-world experience.</p>
+                            </div>
+                        </div><!-- End Icon Box -->
+
+                        <div class="col-xl-4" data-aos="fade-up" data-aos-delay="300">
+                            <div class="icon-box d-flex flex-column justify-content-center align-items-center">
+                                <i class="bi bi-gem"></i>
+                                <h4>Quality Content</h4>
+                                <p>Structured curriculum designed for practical learning and success.</p>
+                            </div>
+                        </div><!-- End Icon Box -->
+
+                        <div class="col-xl-4" data-aos="fade-up" data-aos-delay="400">
+                            <div class="icon-box d-flex flex-column justify-content-center align-items-center">
+                                <i class="bi bi-inboxes"></i>
+                                <h4>Flexible Learning</h4>
+                                <p>Study anytime, anywhere, at your own pace.</p>
+                            </div>
+                        </div><!-- End Icon Box -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- /Why Us Section -->
+
+    <!-- Features Section -->
+    <section id="features" class="features section">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="features-item">
+                        <i class="bi bi-eye" style="color: #ffbb2c;"></i>
+                        <h3><a href="#" class="stretched-link">Interactive Learning</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="features-item">
+                        <i class="bi bi-infinity" style="color: #5578ff;"></i>
+                        <h3><a href="#" class="stretched-link">Lifetime Access</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="features-item">
+                        <i class="bi bi-mortarboard" style="color: #e80368;"></i>
+                        <h3><a href="#" class="stretched-link">Certification</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="400">
+                    <div class="features-item">
+                        <i class="bi bi-nut" style="color: #e361ff;"></i>
+                        <h3><a href="#" class="stretched-link">Project Based</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="500">
+                    <div class="features-item">
+                        <i class="bi bi-shuffle" style="color: #47aeff;"></i>
+                        <h3><a href="#" class="stretched-link">Community Support</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="600">
+                    <div class="features-item">
+                        <i class="bi bi-star" style="color: #ffa76e;"></i>
+                        <h3><a href="#" class="stretched-link">Industry Recognition</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="700">
+                    <div class="features-item">
+                        <i class="bi bi-x-diamond" style="color: #11dbcf;"></i>
+                        <h3><a href="#" class="stretched-link">Mobile Learning</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+
+                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="800">
+                    <div class="features-item">
+                        <i class="bi bi-camera-video" style="color: #4233ff;"></i>
+                        <h3><a href="#" class="stretched-link">Video Lectures</a></h3>
+                    </div>
+                </div><!-- End Feature Item -->
+            </div>
+        </div>
+    </section><!-- /Features Section -->
+
+
+    <!-- Enhanced Trainers Index Section -->
+    <section id="trainers-index" class="trainers-index">
+        <div class="container">
+            <!-- Section Title -->
+            <div class="trainers-section-title" data-aos="fade-up">
+                <h2>Meet Our Expert Trainers</h2>
+                <p>Learn from industry professionals with years of experience</p>
+                <div class="title-divider"></div>
+            </div>
+
+            <div class="row g-4">
+                {% for trainer in trainers %}
+                    <div class="col-xl-4 col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                        <div class="trainer-card">
+                            <!-- Card Header with Gradient -->
+                            <div class="card-header-gradient"></div>
+                            
+                            <!-- Trainer Image -->
+                            <div class="trainer-image-container">
+                                {% if trainer.image %}
+                                    <img src="{{ trainer.image.url }}" class="trainer-image" alt="{{ trainer.get_full_name }}">
+                                {% else %}
+                                    <div class="trainer-placeholder">
+                                        <i class="bi bi-person-circle"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="image-overlay"></div>
+                            </div>
+
+                            <!-- Card Content -->
+                            <div class="card-content">
+                                <div class="trainer-info">
+                                    <h4 class="trainer-name">{{ trainer.get_full_name }}</h4>
+                                    <span class="trainer-expertise">{{ trainer.expertise }}</span>
+                                    
+                                    <!-- Rating Stars (Static for demo) -->
+                                    <div class="trainer-rating">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-half"></i>
+                                        <span class="rating-text">(4.8)</span>
+                                    </div>
+                                </div>
+
+                                <div class="trainer-bio">
+                                    <p>{{ trainer.bio|truncatewords:15 }}</p>
+                                </div>
+
+                                <!-- Social Links -->
+                                <div class="social-links">
+                                    {% if trainer.twitter %}
+                                        <a href="{{ trainer.twitter }}" class="social-link twitter" target="_blank">
+                                            <i class="bi bi-twitter-x"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if trainer.facebook %}
+                                        <a href="{{ trainer.facebook }}" class="social-link facebook" target="_blank">
+                                            <i class="bi bi-facebook"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if trainer.instagram %}
+                                        <a href="{{ trainer.instagram }}" class="social-link instagram" target="_blank">
+                                            <i class="bi bi-instagram"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if trainer.linkedin %}
+                                        <a href="{{ trainer.linkedin }}" class="social-link linkedin" target="_blank">
+                                            <i class="bi bi-linkedin"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Action Button -->
+                                <div class="trainer-actions">
+                                    <button class="btn-view-profile" onclick="viewTrainerProfile('{{ trainer.id }}')">
+                                        <span>View Profile</span>
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- End Trainer Card -->
+                {% empty %}
+                    <div class="col-12">
+                        <div class="no-trainers-card">
+                            <div class="no-content-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <h4>No Trainers Available</h4>
+                            <p>We're working on bringing you the best trainers. Check back soon!</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section><!-- /Enhanced Trainers Index Section -->
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Function to handle trainer profile view
+    function viewTrainerProfile(trainerId) {
+        // You can implement navigation to trainer detail page here
+        console.log('Viewing trainer profile:', trainerId);
+        // Example: window.location.href = `/trainers/${trainerId}/`;
+    }
+
+    // Add smooth scrolling and additional interactions
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add hover effects for trainer cards
+        const trainerCards = document.querySelectorAll('.trainer-card');
+        
+        trainerCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Add click event for social links analytics
+        const socialLinks = document.querySelectorAll('.social-link');
+        
+        socialLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const platform = this.classList.contains('twitter') ? 'Twitter' :
+                               this.classList.contains('facebook') ? 'Facebook' :
+                               this.classList.contains('instagram') ? 'Instagram' :
+                               this.classList.contains('linkedin') ? 'LinkedIn' : 'Unknown';
+                
+                console.log(`Social link clicked: ${platform}`);
+                // Add analytics tracking here if needed
+            });
+        });
+
+        // Add intersection observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe trainer cards for animation
+        trainerCards.forEach(card => {
+            observer.observe(card);
+        });
+    });
+
+    // Function for course like toggle (if needed)
+    function toggleCourseLike(courseSlug) {
+        // Implementation for course like functionality
+        console.log('Toggling like for course:', courseSlug);
+        
+        // Example AJAX call (uncomment and modify as needed)
+        /*
+        fetch(`/api/courses/${courseSlug}/toggle-like/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const likeCount = document.querySelector(`[data-course="${courseSlug}"] .like-count`);
+                const heartIcon = document.querySelector(`[data-course="${courseSlug}"] .heart-icon`);
+                
+                likeCount.textContent = data.likes_count;
+                heartIcon.className = data.is_liked ? 'bi bi-heart-fill' : 'bi bi-heart';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+        */
+    }
+
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

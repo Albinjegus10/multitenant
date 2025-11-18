@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Subscription Plans - EduFlow{% endblock %}
+
+{% block content %}
+<section class="page-title" data-aos="fade">
+    <div class="container">
+        <nav class="breadcrumbs">
+            <ol>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li class="current">Subscription Plans</li>
+            </ol>
+        </nav>
+        <h1>Choose Your Plan</h1>
+        <p class="lead">Select the perfect plan for your educational organization</p>
+    </div>
+</section>
+
+<!-- Current Subscription Alert -->
+{% if current_subscription %}
+<section class="py-3 bg-light">
+    <div class="container">
+        <div class="alert alert-info mb-0">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h6 class="mb-1"><i class="fas fa-info-circle me-2"></i>Current Subscription</h6>
+                    <p class="mb-0">
+                        You are currently on the <strong>{{ current_subscription.plan.name }}</strong> plan 
+                        ({{ current_subscription.get_status_display }}) - {{ current_subscription.days_remaining }} days remaining
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'subscription_details' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-2"></i>View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="container">
+        <!-- Billing Toggle -->
+        <div class="text-center mb-5">
+            <div class="btn-group" role="group" aria-label="Billing cycle">
+                <input type="radio" class="btn-check" name="billing" id="monthly" checked>
+                <label class="btn btn-outline-primary" for="monthly">Monthly</label>
+                
+                <input type="radio" class="btn-check" name="billing" id="yearly">
+                <label class="btn btn-outline-primary" for="yearly">Yearly <span class="badge bg-success ms-1">Save 20%</span></label>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            {% for plan in plans %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow {% if plan.is_popular %}border-primary{% endif %}">
+                    {% if plan.is_popular %}
+                    <div class="card-header bg-primary text-white text-center">
+                        <strong><i class="fas fa-star me-2"></i>MOST POPULAR</strong>
+                    </div>
+                    {% endif %}
+                    <div class="card-body text-center">
+                        <h3 class="card-title text-primary">{{ plan.name }}</h3>
+                        
+                        <!-- Pricing -->
+                        <div class="pricing-section mb-4">
+                            <div class="monthly-price">
+                                <h2 class="display-4 text-primary">${{ plan.price_monthly }}</h2>
+                                <p class="text-muted">per month</p>
+                            </div>
+                            <div class="yearly-price" style="display: none;">
+                                <h2 class="display-4 text-success">${{ plan.price_yearly }}</h2>
+                                <p class="text-muted">per year</p>
+                                {% if plan.price_monthly > 0 %}
+                                <small class="text-success">
+                                    Save ${{ plan.price_monthly|floatformat:2|mul:12|sub:plan.price_yearly|floatformat:2 }} annually
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Core Features -->
+                        <ul class="list-unstyled mt-4 mb-4 text-start">
+                            <li class="mb-2">
+                                <i class="fas fa-users text-success me-2"></i> 
+                                <strong>{{ plan.max_students }}</strong> Students
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-chalkboard-teacher text-success me-2"></i> 
+                                <strong>{{ plan.max_trainers }}</strong> Trainers
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-book text-success me-2"></i> 
+                                <strong>{{ plan.max_courses }}</strong> Courses
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-building text-success me-2"></i> 
+                                <strong>{{ plan.max_organizations }}</strong> Organization{{ plan.max_organizations|pluralize }}
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-calendar text-success me-2"></i> 
+                                <strong>{{ plan.trial_days }}</strong> Days Trial
+                            </li>
+                        </ul>
+                        
+                        <!-- Additional Features -->
+                        {% if plan.features %}
+                        <hr>
+                        <ul class="list-unstyled text-start">
+                            {% for feature, enabled in plan.features.items %}
+                                {% if enabled %}
+                                <li class="mb-1">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    {{ feature|title|replace:"_"," " }}
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        {% if current_subscription and current_subscription.plan.id == plan.id %}
+                            <button class="btn btn-success w-100" disabled>
+                                <i class="fas fa-check me-2"></i>Current Plan
+                            </button>
+                        {% else %}
+                            <a href="{% url 'select_plan' plan.id %}" 
+                               class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-primary{% endif %} w-100">
+                                <i class="fas fa-arrow-right me-2"></i>Select Plan
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-3x text-info mb-3"></i>
+                    <h5>No Plans Available</h5>
+                    <p>Please contact support for subscription options.</p>
+                    <a href="{% url 'contact' %}" class="btn btn-primary">Contact Support</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- FAQ Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="text-center mb-4">Frequently Asked Questions</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Can I change my plan later?</h6>
+                                <p class="card-text small">Yes, you can upgrade or downgrade your plan at any time. Changes require admin approval.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">What happens during the trial?</h6>
+                                <p class="card-text small">You get full access to all plan features during the trial period. No payment required.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlyRadio = document.getElementById('monthly');
+    const yearlyRadio = document.getElementById('yearly');
+    const monthlyPrices = document.querySelectorAll('.monthly-price');
+    const yearlyPrices = document.querySelectorAll('.yearly-price');
+    
+    function togglePricing() {
+        if (yearlyRadio.checked) {
+            monthlyPrices.forEach(el => el.style.display = 'none');
+            yearlyPrices.forEach(el => el.style.display = 'block');
+        } else {
+            monthlyPrices.forEach(el => el.style.display = 'block');
+            yearlyPrices.forEach(el => el.style.display = 'none');
+        }
+    }
+    
+    monthlyRadio.addEventListener('change', togglePricing);
+    yearlyRadio.addEventListener('change', togglePricing);
+});
+</script>
+{% endblock %}

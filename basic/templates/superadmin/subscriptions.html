@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Subscriptions{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Manage Subscriptions
+                    </h4>
+                    <a href="{% url 'superadmin_dashboard' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Filters -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <form method="get" class="d-flex gap-2">
+                                <select name="status" class="form-select">
+                                    <option value="">All Status</option>
+                                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                                    <option value="trial" {% if status_filter == 'trial' %}selected{% endif %}>Trial</option>
+                                    <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+                                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary">Filter</button>
+                                <a href="{% url 'admin_subscriptions' %}" class="btn btn-outline-secondary">Clear</a>
+                            </form>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="text-muted">Total: {{ subscriptions.paginator.count }} subscriptions</span>
+                        </div>
+                    </div>
+
+                    <!-- Subscriptions Table -->
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Organization</th>
+                                    <th>Plan</th>
+                                    <th>Status</th>
+                                    <th>Billing</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Days Left</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subscription in subscriptions %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>{{ subscription.organization.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ subscription.organization.contact_email }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ subscription.plan.name }}</span>
+                                        <br>
+                                        <small class="text-muted">${{ subscription.current_price }}</small>
+                                    </td>
+                                    <td>
+                                        {% if subscription.status == 'active' %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% elif subscription.status == 'trial' %}
+                                            <span class="badge bg-warning">Trial</span>
+                                        {% elif subscription.status == 'expired' %}
+                                            <span class="badge bg-danger">Expired</span>
+                                        {% elif subscription.status == 'cancelled' %}
+                                            <span class="badge bg-secondary">Cancelled</span>
+                                        {% elif subscription.status == 'pending' %}
+                                            <span class="badge bg-primary">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ subscription.get_billing_cycle_display }}</span>
+                                        {% if subscription.auto_renew %}
+                                            <br><small class="text-success">Auto-renew</small>
+                                        {% else %}
+                                            <br><small class="text-warning">Manual</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ subscription.start_date|date:"M d, Y" }}</td>
+                                    <td>{{ subscription.end_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if subscription.days_remaining > 0 %}
+                                            <span class="text-success">{{ subscription.days_remaining }} days</span>
+                                        {% else %}
+                                            <span class="text-danger">Expired</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-primary dropdown-toggle" 
+                                                    type="button" 
+                                                    data-bs-toggle="dropdown">
+                                                Actions
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <form method="post" action="{% url 'update_subscription_status' subscription.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="status" value="active">
+                                                        <button type="submit" class="dropdown-item text-success">
+                                                            <i class="fas fa-check me-2"></i>Activate
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                <li>
+                                                    <form method="post" action="{% url 'update_subscription_status' subscription.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="status" value="cancelled">
+                                                        <button type="submit" class="dropdown-item text-warning">
+                                                            <i class="fas fa-pause me-2"></i>Cancel
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                <li>
+                                                    <form method="post" action="{% url 'update_subscription_status' subscription.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="status" value="expired">
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <i class="fas fa-times me-2"></i>Expire
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item" href="{% url 'organization_details' subscription.organization.id %}">
+                                                        <i class="fas fa-eye me-2"></i>View Organization
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No subscriptions found.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if subscriptions.has_other_pages %}
+                    <nav aria-label="Subscriptions pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if subscriptions.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ subscriptions.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in subscriptions.paginator.page_range %}
+                                {% if subscriptions.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > subscriptions.number|add:'-3' and num < subscriptions.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if subscriptions.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ subscriptions.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

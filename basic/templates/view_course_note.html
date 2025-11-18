@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ note.title }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Note Header -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4>{{ note.title }}</h4>
+                            <p class="mb-0 text-muted">Course: {{ course.title }}</p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary">{{ note.file_type|upper }}</span>
+                            <br><small class="text-muted">{{ note.file_size_mb }} MB</small>
+                        </div>
+                    </div>
+                </div>
+                {% if note.description %}
+                    <div class="card-body">
+                        <p class="card-text">{{ note.description }}</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- File Viewer -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">File Content</h6>
+                    <div>
+                        {% if user.role == 'trainer' and user.trainer_profile == course.trainer %}
+                            <a href="{% url 'edit_course_note' course.slug note.id %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'secure_file_view' course.slug note.id %}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if note.file_type == 'pdf' %}
+                        <!-- PDF Viewer -->
+                        <div class="pdf-viewer">
+                            <iframe src="{% url 'secure_file_view' course.slug note.id %}" 
+                                    width="100%" height="600px" style="border: none;">
+                                <p>Your browser does not support PDFs. 
+                                   <a href="{% url 'secure_file_view' course.slug note.id %}">Download the PDF</a>
+                                </p>
+                            </iframe>
+                        </div>
+                    
+                    {% elif note.file_type == 'image' %}
+                        <!-- Image Viewer -->
+                        <div class="text-center p-3">
+                            <img src="{% url 'secure_file_view' course.slug note.id %}" 
+                                 class="img-fluid" alt="{{ note.title }}" 
+                                 style="max-height: 600px;">
+                        </div>
+                    
+                    {% elif note.file_type == 'txt' %}
+                        <!-- Text File Viewer -->
+                        <div class="p-3">
+                            <pre class="bg-light p-3 rounded" style="white-space: pre-wrap; max-height: 600px; overflow-y: auto;">
+                                <!-- Text content would be loaded here via AJAX or server-side -->
+                                <div class="text-center">
+                                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                    <p>Text file content</p>
+                                    <a href="{% url 'secure_file_view' course.slug note.id %}" class="btn btn-primary">
+                                        View Full Content
+                                    </a>
+                                </div>
+                            </pre>
+                        </div>
+                    
+                    {% else %}
+                        <!-- Other File Types -->
+                        <div class="text-center p-5">
+                            <i class="fas fa-file fa-3x text-muted mb-3"></i>
+                            <h5>{{ note.title }}</h5>
+                            <p class="text-muted">This file type cannot be previewed in the browser.</p>
+                            <a href="{% url 'secure_file_view' course.slug note.id %}" class="btn btn-primary">
+                                <i class="fas fa-download"></i> Download File
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Note Information -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Note Information</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Uploaded by:</strong> {{ note.trainer.user.get_full_name }}</li>
+                                <li><strong>Upload Date:</strong> {{ note.created_at|date:"M d, Y g:i A" }}</li>
+                                {% if note.updated_at != note.created_at %}
+                                    <li><strong>Last Updated:</strong> {{ note.updated_at|date:"M d, Y g:i A" }}</li>
+                                {% endif %}
+                                <li><strong>File Size:</strong> {{ note.file_size_mb }} MB</li>
+                                <li><strong>File Type:</strong> {{ note.file_type|upper }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Access Information</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Status:</strong> 
+                                    {% if note.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </li>
+                                <li><strong>Access Level:</strong> 
+                                    {% if note.is_restricted %}
+                                        <span class="badge bg-warning">Restricted</span>
+                                    {% else %}
+                                        <span class="badge bg-info">All Students</span>
+                                    {% endif %}
+                                </li>
+                                <li><strong>Order:</strong> {{ note.order }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="mt-4 mb-4">
+                <a href="{% url 'course_notes' course.slug %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Course Notes
+                </a>
+                <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline-primary">
+                    <i class="fas fa-book"></i> Back to Course
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.pdf-viewer iframe {
+    min-height: 600px;
+}
+
+pre {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.card-header h6 {
+    color: #495057;
+}
+
+.list-unstyled li {
+    margin-bottom: 0.5rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Subscription Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Subscription Details
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Current Plan -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Current Plan</h5>
+                            <div class="d-flex align-items-center mb-2">
+                                <h3 class="text-primary mb-0">{{ subscription.plan.name }}</h3>
+                                {% if subscription.plan.is_popular %}
+                                    <span class="badge bg-warning text-dark ms-2">Popular</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted">{{ subscription.get_billing_cycle_display }} billing</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <h5>Status</h5>
+                            {% if subscription.status == 'active' %}
+                                <span class="badge bg-success fs-6">Active</span>
+                            {% elif subscription.status == 'trial' %}
+                                <span class="badge bg-warning fs-6">Trial</span>
+                            {% elif subscription.status == 'pending' %}
+                                <span class="badge bg-primary fs-6">Pending Approval</span>
+                            {% elif subscription.status == 'expired' %}
+                                <span class="badge bg-danger fs-6">Expired</span>
+                            {% elif subscription.status == 'cancelled' %}
+                                <span class="badge bg-secondary fs-6">Cancelled</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Subscription Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Price:</strong></td>
+                                        <td>${{ subscription.current_price }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Start Date:</strong></td>
+                                        <td>{{ subscription.start_date|date:"M d, Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>End Date:</strong></td>
+                                        <td>{{ subscription.end_date|date:"M d, Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Days Remaining:</strong></td>
+                                        <td>
+                                            {% if subscription.days_remaining > 0 %}
+                                                <span class="text-success">{{ subscription.days_remaining }} days</span>
+                                            {% else %}
+                                                <span class="text-danger">Expired</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Auto Renew:</strong></td>
+                                        <td>
+                                            {% if subscription.auto_renew %}
+                                                <span class="text-success">Enabled</span>
+                                            {% else %}
+                                                <span class="text-warning">Disabled</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Plan Limits</h6>
+                            <div class="table-responsive">
+                                <table class="table table-borderless table-sm">
+                                    <tr>
+                                        <td>Students:</td>
+                                        <td><span class="badge bg-info">{{ subscription.plan.max_students }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Trainers:</td>
+                                        <td><span class="badge bg-info">{{ subscription.plan.max_trainers }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Courses:</td>
+                                        <td><span class="badge bg-info">{{ subscription.plan.max_courses }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Organizations:</td>
+                                        <td><span class="badge bg-info">{{ subscription.plan.max_organizations }}</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plan Features -->
+                    {% if subscription.plan.features %}
+                    <div class="mb-4">
+                        <h6>Plan Features</h6>
+                        <div class="row">
+                            {% for feature, enabled in subscription.plan.features.items %}
+                                <div class="col-md-6">
+                                    {% if enabled %}
+                                        <i class="fas fa-check text-success me-2"></i>{{ feature|title|replace:"_":" " }}
+                                    {% else %}
+                                        <i class="fas fa-times text-muted me-2"></i>{{ feature|title|replace:"_":" " }}
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        {% if request.user.role == 'admin' %}
+                            <a href="{% url 'change_plan' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-exchange-alt me-2"></i>
+                                Change Plan
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'subscription_plans' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-eye me-2"></i>
+                            View All Plans
+                        </a>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usage Statistics -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Usage Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Students</span>
+                            <span>0 / {{ subscription.plan.max_students }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Trainers</span>
+                            <span>0 / {{ subscription.plan.max_trainers }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Courses</span>
+                            <span>0 / {{ subscription.plan.max_courses }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Last updated: {{ subscription.updated_at|date:"M d, Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Billing History -->
+            <div class="card shadow mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Recent Activity
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Subscription Created</h6>
+                                <small class="text-muted">{{ subscription.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                        </div>
+                        {% if subscription.status == 'active' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Subscription Activated</h6>
+                                <small class="text-muted">{{ subscription.start_date|date:"M d, Y H:i" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+</style>
+{% endblock %}

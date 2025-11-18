@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ task.title }} - {{ task.course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <!-- Task Header -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3>{{ task.title }}</h3>
+                        <span class="badge bg-{{ task.task_type }} fs-6">{{ task.get_task_type_display }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="lead">{{ task.description }}</p>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Task Information:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-star text-warning"></i> <strong>Points:</strong> {{ task.points }}</li>
+                                {% if task.time_limit %}
+                                    <li><i class="fas fa-clock text-info"></i> <strong>Time Limit:</strong> {{ task.time_limit }} minutes</li>
+                                {% endif %}
+                                {% if task.due_date %}
+                                    <li><i class="fas fa-calendar text-danger"></i> <strong>Due Date:</strong> {{ task.due_date|date:"M d, Y g:i A" }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Course:</h6>
+                            <p><a href="{% url 'course_detail' task.course.slug %}">{{ task.course.title }}</a></p>
+                            
+                            <h6>Instructor:</h6>
+                            <p>{{ task.course.trainer.user.get_full_name }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Task Content -->
+            {% if task.task_type == 'quiz' %}
+                <!-- MCQ Quiz -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Multiple Choice Questions</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if not submission %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                This is a multiple choice quiz. Read each question carefully and select the best answer.
+                            </div>
+                            <a href="{% url 'mcq_test' task.course.slug task.id %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-play"></i> Start Quiz
+                            </a>
+                        {% else %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                You have already completed this quiz.
+                                <strong>Score: {{ submission.score }}/{{ submission.max_score }}</strong>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            
+            {% elif task.task_type == 'assignment' %}
+                <!-- Assignment Submission -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Assignment Submission</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if not submission %}
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <div class="mb-3">
+                                    <label for="submission_text" class="form-label">Your Answer/Solution:</label>
+                                    <textarea class="form-control" id="submission_text" name="submission_text" 
+                                              rows="8" placeholder="Type your answer here..."></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="file_upload" class="form-label">Upload File (Optional):</label>
+                                    <input type="file" class="form-control" id="file_upload" name="file_upload">
+                                    <small class="text-muted">Supported formats: PDF, DOC, DOCX, TXT</small>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-paper-plane"></i> Submit Assignment
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                You have already submitted this assignment.
+                            </div>
+                            
+                            <div class="submission-details">
+                                <h6>Your Submission:</h6>
+                                {% if submission.submission_text %}
+                                    <div class="border p-3 mb-3 bg-light">
+                                        {{ submission.submission_text|linebreaks }}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if submission.file_upload %}
+                                    <p><strong>Uploaded File:</strong> 
+                                        <a href="{{ submission.file_upload.url }}" target="_blank">
+                                            {{ submission.file_upload.name }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+                                
+                                <p><strong>Submitted on:</strong> {{ submission.submitted_at|date:"M d, Y g:i A" }}</p>
+                                
+                                {% if submission.status == 'graded' %}
+                                    <div class="alert alert-success">
+                                        <strong>Grade:</strong> {{ submission.score }}/{{ submission.max_score }}
+                                        {% if submission.feedback %}
+                                            <br><strong>Feedback:</strong> {{ submission.feedback }}
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-hourglass-half"></i> Waiting for grading...
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            
+            {% else %}
+                <!-- Other Task Types -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            This task type is not yet implemented. Please contact your instructor for more information.
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <!-- Navigation -->
+            <div class="mt-4">
+                <a href="{% url 'course_tasks' task.course.slug %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Course Tasks
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

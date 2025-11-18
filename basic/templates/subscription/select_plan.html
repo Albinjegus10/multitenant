@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Select Plan - {{ plan.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Select Subscription Plan
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Plan Details -->
+                    <div class="text-center mb-4">
+                        <h2 class="text-primary">{{ plan.name }}</h2>
+                        {% if plan.is_popular %}
+                            <span class="badge bg-warning text-dark fs-6 mb-3">Most Popular</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 text-center">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <h5 class="card-title">Monthly</h5>
+                                    <h3 class="text-primary">${{ plan.price_monthly }}</h3>
+                                    <p class="text-muted">per month</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-center">
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <h5 class="card-title">Yearly</h5>
+                                    <h3 class="text-success">${{ plan.price_yearly }}</h3>
+                                    <p class="text-muted">per year</p>
+                                    {% if plan.price_monthly > 0 %}
+                                        <small class="text-success">
+                                            Save ${{ plan.price_monthly|floatformat:2|mul:12|sub:plan.price_yearly|floatformat:2 }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plan Features -->
+                    <div class="mb-4">
+                        <h5>Plan Features:</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>{{ plan.max_students }} Students</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>{{ plan.max_trainers }} Trainers</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>{{ plan.max_courses }} Courses</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>{{ plan.trial_days }} Days Trial</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                {% if plan.features %}
+                                    <ul class="list-unstyled">
+                                        {% for feature, enabled in plan.features.items %}
+                                            {% if enabled %}
+                                                <li><i class="fas fa-check text-success me-2"></i>{{ feature|title|replace:"_":" " }}</li>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selection Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <h5>Select Billing Cycle:</h5>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="billing_cycle" id="monthly" value="monthly" checked>
+                                <label class="form-check-label" for="monthly">
+                                    <strong>Monthly</strong> - ${{ plan.price_monthly }}/month
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="billing_cycle" id="yearly" value="yearly">
+                                <label class="form-check-label" for="yearly">
+                                    <strong>Yearly</strong> - ${{ plan.price_yearly }}/year 
+                                    {% if plan.price_monthly > 0 %}
+                                        <span class="text-success">(Save {{ plan.price_monthly|floatformat:2|mul:12|sub:plan.price_yearly|div:plan.price_monthly|div:12|mul:100|floatformat:0 }}%)</span>
+                                    {% endif %}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>What happens next:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Your subscription will be set to "Pending" status</li>
+                                <li>A SuperAdmin will review and activate your subscription</li>
+                                <li>You'll receive email confirmation once approved</li>
+                                <li>Your trial period starts immediately upon approval</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i>
+                                Select This Plan
+                            </button>
+                            <a href="{% url 'subscription_plans' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Back to Plans
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

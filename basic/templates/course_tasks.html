@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tasks - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Tasks - {{ course.title }}</h2>
+                {% if user.role == 'trainer' and user.trainer_profile == course.trainer %}
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                {% endif %}
+            </div>
+            
+            {% if tasks %}
+                <div class="row">
+                    {% for task in tasks %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title">{{ task.title }}</h5>
+                                        <span class="badge bg-{{ task.task_type|default:'secondary' }}">
+                                            {{ task.get_task_type_display }}
+                                        </span>
+                                    </div>
+                                    <p class="card-text">{{ task.description|truncatewords:15 }}</p>
+                                    <div class="task-info">
+                                        <small class="text-muted">
+                                            <i class="fas fa-star"></i> {{ task.points }} points
+                                        </small>
+                                        {% if task.due_date %}
+                                            <br><small class="text-muted">
+                                                <i class="fas fa-calendar"></i> Due: {{ task.due_date|date:"M d, Y" }}
+                                            </small>
+                                        {% endif %}
+                                        {% if task.time_limit %}
+                                            <br><small class="text-muted">
+                                                <i class="fas fa-clock"></i> {{ task.time_limit }} minutes
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <a href="{% url 'task_detail' course.slug task.id %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-play"></i> Start Task
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                    <h4>No Tasks Available</h4>
+                    <p class="text-muted">No tasks have been created for this course yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

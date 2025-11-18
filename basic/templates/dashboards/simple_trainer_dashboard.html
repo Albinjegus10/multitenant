@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trainer Dashboard - EduFlow Educational Platform{% endblock %}
+{% block body_class %}trainer-dashboard{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">Trainer Dashboard</h2>
+                <p class="text-muted">Welcome back, {{ user.get_full_name }}! Manage your courses and students.</p>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ total_courses }}</h4>
+                                <p class="mb-0">My Courses</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-book fs-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ total_enrollments }}</h4>
+                                <p class="mb-0">Total Enrollments</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-people fs-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ active_courses }}</h4>
+                                <p class="mb-0">Active Courses</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-calendar fs-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ pending_courses }}</h4>
+                                <p class="mb-0">Pending Review</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-clock fs-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Courses -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>My Courses</h5>
+                        <a href="{% url 'trainer_create_course' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus"></i> Create Course
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if courses %}
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Course</th>
+                                            <th>Status</th>
+                                            <th>Created</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for course in courses %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ course.title }}</strong>
+                                                {% if course.category %}
+                                                <small class="text-muted d-block">{{ course.category.name }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if course.status == 'draft' %}
+                                                    <span class="badge bg-secondary">Draft</span>
+                                                {% elif course.status == 'pending' %}
+                                                    <span class="badge bg-warning">Pending Review</span>
+                                                {% elif course.status == 'approved' %}
+                                                    <span class="badge bg-success">Approved</span>
+                                                {% elif course.status == 'rejected' %}
+                                                    <span class="badge bg-danger">Rejected</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ course.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="{% url 'course_detail' course.slug %}" class="btn btn-sm btn-outline-primary">View</a>
+                                                    {% if course.status == 'approved' %}
+                                                        <a href="{% url 'course_notes' course.slug %}" class="btn btn-sm btn-outline-success">Notes</a>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-book display-1 text-muted"></i>
+                                <h5 class="mt-3">No Courses Yet</h5>
+                                <p class="text-muted">You haven't created any courses yet.</p>
+                                <a href="{% url 'trainer_create_course' %}" class="btn btn-primary">Create Your First Course</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trainer Profile -->
+        {% if trainer %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Trainer Profile</h5>
+                        <a href="{% url 'profile_edit' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                {% if trainer.profile_picture %}
+                                    <img src="{{ trainer.profile_picture.url }}" alt="Profile" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px;">
+                                        <span class="text-white fs-1">{{ user.first_name|first }}{{ user.last_name|first }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <h4>{{ user.get_full_name }}</h4>
+                                <p class="text-muted">{{ user.email }}</p>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Expertise:</strong>
+                                        <p>{{ trainer.expertise }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Experience:</strong>
+                                        <p>{{ trainer.experience_years }} years</p>
+                                    </div>
+                                </div>
+                                
+                                <strong>Bio:</strong>
+                                <p>{{ trainer.bio }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.card-header {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.btn-group .btn {
+    margin-right: 0;
+}
+
+.display-1 {
+    font-size: 6rem;
+}
+</style>
+{% endblock %}

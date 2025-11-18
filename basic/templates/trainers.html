@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Trainers{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Meet Our Expert Trainers</h2>
+            
+            {% if trainers %}
+                <div class="row">
+                    {% for trainer in trainers %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 trainer-card">
+                                <div class="text-center pt-4">
+                                    {% if trainer.image %}
+                                        <img src="{{ trainer.image.url }}" class="rounded-circle trainer-avatar" 
+                                             alt="{{ trainer.user.get_full_name }}" width="120" height="120">
+                                    {% else %}
+                                        <div class="trainer-avatar-placeholder rounded-circle mx-auto d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-user fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">{{ trainer.user.get_full_name }}</h5>
+                                    <p class="text-muted">{{ trainer.expertise }}</p>
+                                    
+                                    <div class="trainer-stats mb-3">
+                                        <div class="row text-center">
+                                            <div class="col-4">
+                                                <div class="stat-number">{{ trainer.experience_years }}</div>
+                                                <div class="stat-label">Years</div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="stat-number">{{ trainer.total_courses }}</div>
+                                                <div class="stat-label">Courses</div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="stat-number">{{ trainer.total_students }}</div>
+                                                <div class="stat-label">Students</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if trainer.rating > 0 %}
+                                        <div class="rating mb-3">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= trainer.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="ms-2">{{ trainer.rating }}/5</span>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <p class="card-text">{{ trainer.bio|truncatewords:20 }}</p>
+                                </div>
+                                
+                                <div class="card-footer bg-transparent">
+                                    <div class="text-center">
+                                        <a href="{% url 'courses' %}?trainer={{ trainer.id }}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-book"></i> View Courses
+                                        </a>
+                                        
+                                        <!-- Social Links -->
+                                        <div class="social-links mt-2">
+                                            {% if trainer.linkedin %}
+                                                <a href="{{ trainer.linkedin }}" target="_blank" class="text-primary me-2">
+                                                    <i class="fab fa-linkedin"></i>
+                                                </a>
+                                            {% endif %}
+                                            {% if trainer.twitter %}
+                                                <a href="{{ trainer.twitter }}" target="_blank" class="text-info me-2">
+                                                    <i class="fab fa-twitter"></i>
+                                                </a>
+                                            {% endif %}
+                                            {% if trainer.website %}
+                                                <a href="{{ trainer.website }}" target="_blank" class="text-success me-2">
+                                                    <i class="fas fa-globe"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if trainers.has_other_pages %}
+                    <nav aria-label="Trainers pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if trainers.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ trainers.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in trainers.paginator.page_range %}
+                                {% if trainers.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if trainers.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ trainers.next_page_number }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chalkboard-teacher fa-3x text-muted mb-3"></i>
+                    <h4>No Trainers Available</h4>
+                    <p class="text-muted">We're currently building our team of expert trainers. Check back soon!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.trainer-card {
+    transition: transform 0.2s;
+}
+
+.trainer-card:hover {
+    transform: translateY(-5px);
+}
+
+.trainer-avatar {
+    object-fit: cover;
+    border: 3px solid #f8f9fa;
+}
+
+.trainer-avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    background-color: #f8f9fa;
+    border: 3px solid #e9ecef;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #6c757d;
+    text-transform: uppercase;
+}
+
+.social-links a {
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.social-links a:hover {
+    opacity: 0.7;
+}
+</style>
+{% endblock %}

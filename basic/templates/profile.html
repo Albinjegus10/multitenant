@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - EduFlow{% endblock %}
+
+{% block content %}
+<section class="page-title" data-aos="fade">
+    <div class="container">
+        <nav class="breadcrumbs">
+            <ol>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li class="current">Profile</li>
+            </ol>
+        </nav>
+        <h1>My Profile</h1>
+    </div>
+</section>
+
+<section id="profile" class="profile section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>User Profile</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-sm-3">
+                                <strong>Name:</strong>
+                            </div>
+                            <div class="col-sm-9">
+                                {{ user.get_full_name|default:user.username }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-3">
+                                <strong>Email:</strong>
+                            </div>
+                            <div class="col-sm-9">
+                                {{ user.email }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-3">
+                                <strong>Role:</strong>
+                            </div>
+                            <div class="col-sm-9">
+                                {{ user.get_role_display }}
+                            </div>
+                        </div>
+                        {% if user.phone %}
+                        <div class="row mb-3">
+                            <div class="col-sm-3">
+                                <strong>Phone:</strong>
+                            </div>
+                            <div class="col-sm-9">
+                                {{ user.phone }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="row mb-3">
+                            <div class="col-sm-3">
+                                <strong>Member Since:</strong>
+                            </div>
+                            <div class="col-sm-9">
+                                {{ user.date_joined|date:"F d, Y" }}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <a href="#" class="btn btn-primary">Edit Profile</a>
+                            <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

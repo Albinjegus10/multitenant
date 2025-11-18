@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MCQ Test - {{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>{{ task.title }}</h4>
+                    {% if task.time_limit %}
+                        <div id="timer" class="badge bg-warning fs-6">
+                            Time Remaining: <span id="time-display">{{ task.time_limit }}:00</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <form id="mcq-form" method="post">
+                        {% csrf_token %}
+                        
+                        {% for question in questions %}
+                            <div class="question-block mb-4 p-3 border rounded">
+                                <h5 class="question-title">
+                                    Question {{ forloop.counter }}: 
+                                    <span class="badge bg-primary">{{ question.points }} points</span>
+                                </h5>
+                                <p class="question-text">{{ question.question_text }}</p>
+                                
+                                <div class="options">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" 
+                                               name="question_{{ question.id }}" 
+                                               id="q{{ question.id }}_a" value="A">
+                                        <label class="form-check-label" for="q{{ question.id }}_a">
+                                            A) {{ question.option_a }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" 
+                                               name="question_{{ question.id }}" 
+                                               id="q{{ question.id }}_b" value="B">
+                                        <label class="form-check-label" for="q{{ question.id }}_b">
+                                            B) {{ question.option_b }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" 
+                                               name="question_{{ question.id }}" 
+                                               id="q{{ question.id }}_c" value="C">
+                                        <label class="form-check-label" for="q{{ question.id }}_c">
+                                            C) {{ question.option_c }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" 
+                                               name="question_{{ question.id }}" 
+                                               id="q{{ question.id }}_d" value="D">
+                                        <label class="form-check-label" for="q{{ question.id }}_d">
+                                            D) {{ question.option_d }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check"></i> Submit Test
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+{% if task.time_limit %}
+    // Timer functionality
+    let timeRemaining = {{ task.time_limit }} * 60; // Convert minutes to seconds
+    
+    function updateTimer() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        document.getElementById('time-display').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeRemaining <= 0) {
+            // Auto-submit the form when time is up
+            document.getElementById('mcq-form').submit();
+        }
+        
+        timeRemaining--;
+    }
+    
+    // Update timer every second
+    setInterval(updateTimer, 1000);
+    updateTimer(); // Initial call
+{% endif %}
+
+// Form submission confirmation
+document.getElementById('mcq-form').addEventListener('submit', function(e) {
+    if (!confirm('Are you sure you want to submit your test? You cannot change your answers after submission.')) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}
